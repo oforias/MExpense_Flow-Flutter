@@ -1,17 +1,4 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
-import 'package:m_expense_flow/screens/login_screen.dart';
-import 'package:m_expense_flow/screens/settings_screen.dart';
-import 'package:m_expense_flow/services/auth_service.dart';
-import 'package:provider/provider.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-
-// Screens
-import 'expense_list_screen.dart';
-import 'add_expense_screen.dart';
-import 'add_income_screen.dart';
-import 'income_list_screen.dart';
-import 'budget_planner_screen.dart';
 
 // Widgets
 import '../widgets/dashboard_summary.dart';
