@@ -1,0 +1,215 @@
+import 'package:flutter/material.dart';
+import 'package:fl_chart/fl_chart.dart';
+import '../services/income_services.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+
+class IncomeGroupedBarChart extends StatefulWidget {
+  const IncomeGroupedBarChart({super.key});
+
+  @override
+  State<IncomeGroupedBarChart> createState() => _IncomeGroupedBarChartState();
+}
+
+class _IncomeGroupedBarChartState extends State<IncomeGroupedBarChart> {
+  final IncomeService _incomeService = IncomeService();
+  Map<String, Map<String, double>> _monthlyCategoryTotals = {};
+  bool _isLoading = true;
+  List<String> _categories = [];
+  List<String> _months = [];
+
+  @override
+  void initState() {
+    super.initState();
+    fetchData();
+  }
+
+  Future<void> fetchData() async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return;
+    final monthlyTotals = await _incomeService.getMonthlyIncomeByCategory(uid);
+    setState(() {
+      _monthlyCategoryTotals = monthlyTotals;
+      final allCategories =
+          monthlyTotals.values.expand((catMap) => catMap.keys).toSet().toList();
+      _categories = allCategories;
+      _months = monthlyTotals.keys.toList()..sort();
+      _isLoading = false;
+    });
+  }
+
+  List<BarChartGroupData> _buildBarGroups() {
+    return _months.asMap().entries.map((entry) {
+      final monthIdx = entry.key;
+      final month = entry.value;
+      final catMap = _monthlyCategoryTotals[month] ?? {};
+      final rods = _categories.asMap().entries.map((catEntry) {
+        final catIdx = catEntry.key;
+        final cat = catEntry.value;
+        final value = catMap[cat] ?? 0.0;
+        return BarChartRodData(
+          toY: value,
+          color: _categoryColor(cat),
+          width: 16, // Wider bars
+          borderRadius: BorderRadius.circular(4),
+        );
+      }).toList();
+      return BarChartGroupData(
+          x: monthIdx, barRods: rods, barsSpace: 4); // Space between bars
+    }).toList();
+  }
+
+  Color _categoryColor(String cat) {
+    final colors = [
+      Colors.blue,
+      Colors.green,
+      Colors.orange,
+      Colors.purple,
+      Colors.red,
+      Colors.teal,
+      Colors.brown,
+      Colors.pink
+    ];
+    final idx = _categories.indexOf(cat) % colors.length;
+    return colors[idx];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_isLoading) {
+      return const SizedBox(
+        height: 220,
+        child: Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    if (_months.isEmpty) {
+      return const Card(
+        margin: EdgeInsets.all(16),
+        child: Padding(
+          padding: EdgeInsets.all(16.0),
+          child: Column(
+            children: [
+              Text('Income by Category (Monthly)',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+              SizedBox(height: 20),
+              Center(child: Text('No income data available for this period.')),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return Card(
+      margin: const EdgeInsets.all(16),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Income by Category (Monthly)',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 20),
+            SizedBox(
+              height: 220,
+              child: BarChart(
+                BarChartData(
+                  barGroups: _buildBarGroups(),
+                  groupsSpace: 20, // Space between groups
+                  titlesData: FlTitlesData(
+                    bottomTitles: AxisTitles(
+                      sideTitles: SideTitles(
+                        showTitles: true,
+                        getTitlesWidget: (value, meta) {
+                          const monthLabels = [
+                            'Jan',
+                            'Feb',
+                            'Mar',
+                            'Apr',
+                            'May',
+                            'Jun',
+                            'Jul',
+                            'Aug',
+                            'Sep',
+                            'Oct',
+                            'Nov',
+                            'Dec'
+                          ];
+                          final idx = value.toInt();
+                          if (idx < 0 || idx >= _months.length) {
+                            return const SizedBox();
+                          }
+                          final monthInt =
+                              int.tryParse(_months[idx].substring(5));
+                          if (monthInt == null || monthInt < 1 || monthInt > 12) {
+                            return const SizedBox();
+                          }
+                          return Padding(
+                            padding: const EdgeInsets.only(top: 4.0),
+                            child: Text(monthLabels[monthInt - 1]),
+                          );
+                        },
+                        reservedSize: 28,
+                      ),
+                    ),
+                    leftTitles: AxisTitles(
+                      sideTitles: SideTitles(
+                        showTitles: true,
+                        reservedSize: 40,
+                        getTitlesWidget: (value, meta) {
+                          if (value == meta.max) {
+                            return const SizedBox(); // Avoid top value overlap
+                          }
+                          String text;
+                          if (value >= 1000) {
+                            text =
+                                '${(value / 1000).toStringAsFixed(1).replaceAll('.0', '')}K';
+                          } else {
+                            text = value.toInt().toString();
+                          }
+                          return SideTitleWidget(
+                            axisSide: meta.axisSide,
+                            space: 8,
+                            child: Text(text,
+                                style: const TextStyle(fontSize: 10)),
+                          );
+                        },
+                      ),
+                    ),
+                    rightTitles:
+                        const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                    topTitles:
+                        const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                  ),
+                  gridData: const FlGridData(show: true, drawVerticalLine: false),
+                  borderData: FlBorderData(show: false),
+                  barTouchData: BarTouchData(enabled: true),
+                  maxY: _monthlyCategoryTotals.values
+                          .expand((catMap) => catMap.values)
+                          .fold<double>(0.0, (prev, e) => e > prev ? e : prev) +
+                      100,
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 12,
+              children: _categories
+                  .map((cat) => Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                              width: 16,
+                              height: 16,
+                              color: _categoryColor(cat)),
+                          const SizedBox(width: 4),
+                          Text(cat),
+                        ],
+                      ))
+                  .toList(),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

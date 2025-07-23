@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "1065274084594",
+    "project_id": "m-expense-flow",
+    "storage_bucket": "m-expense-flow.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1065274084594:android:94afd958f45ee61934146b",
+        "android_client_info": {
+          "package_name": "com.example.m_expense_flow"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCUoBydJ5ItVSXxBpCMNgIj9juKG-QpzTg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1065274084594:android:a012eae76155a4f634146b",
+        "android_client_info": {
+          "package_name": "com.m_expense_flow"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCUoBydJ5ItVSXxBpCMNgIj9juKG-QpzTg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
