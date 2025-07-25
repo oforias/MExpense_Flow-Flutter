@@ -193,7 +193,7 @@ class _BudgetSetupScreenState extends State<BudgetSetupScreen> {
                 Text("Save: ${_savePercent.toInt()}%"),
                 if (_trackByCategory)
                   ..._allocations.entries
-                      .map((e) => Text("${e.key}: GHS ${e.value}")),
+                      .map((e) => Text("${e.key}: ${e.value}%")),
                 Text("AI Tips: ${_aiAssist ? 'Enabled' : 'Disabled'}"),
                 Text("Reminders: ${_reminders ? 'Yes' : 'No'}"),
                 Text("Check-in: $_checkInFreq"),
@@ -226,9 +226,9 @@ class _BudgetSetupScreenState extends State<BudgetSetupScreen> {
         'budgetSetupComplete': true,
       }, SetOptions(merge: true));
 
-      // Save budgets for each category
+      // Save budgets for each category or a single general budget
+      final available = _income * (1 - _savePercent / 100);
       if (_trackByCategory) {
-        final available = _income * (1 - _savePercent / 100);
         for (final entry in _allocations.entries) {
           final category = entry.key;
           final percent = entry.value;
@@ -237,6 +237,9 @@ class _BudgetSetupScreenState extends State<BudgetSetupScreen> {
             await _budgetService.addBudgetForUser(userId, category, amount);
           }
         }
+      } else {
+        // Create a single 'General' budget
+        await _budgetService.addBudgetForUser(userId, 'General', available);
       }
     }
 

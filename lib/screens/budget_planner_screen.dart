@@ -6,16 +6,8 @@ import '../services/expense_service.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../widgets/budget_health_indicator.dart';
-import 'package:m_expense_flow/screens/login_screen.dart';
-import 'package:m_expense_flow/screens/settings_screen.dart';
-import 'package:m_expense_flow/services/auth_service.dart';
-import 'package:provider/provider.dart';
-import 'expense_list_screen.dart';
-import 'add_expense_screen.dart';
-import 'add_income_screen.dart';
-import 'income_list_screen.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import '../widgets/app_scaffold.dart';
+import 'budget_setup_screen.dart';
 
 class BudgetPlannerScreen extends StatefulWidget {
   const BudgetPlannerScreen({super.key});
@@ -122,85 +114,6 @@ class _BudgetPlannerScreenState extends State<BudgetPlannerScreen> {
     );
   }
 
-  void _showAddBudgetDialog() {
-    final TextEditingController categoryController = TextEditingController();
-    final TextEditingController limitController = TextEditingController();
-
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(25.0)),
-      ),
-      builder: (BuildContext context) {
-        return Padding(
-          padding: EdgeInsets.only(
-            top: 20,
-            left: 20,
-            right: 20,
-            bottom: MediaQuery.of(context).viewInsets.bottom + 20,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Add New Budget',
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 20),
-              TextField(
-                controller: categoryController,
-                decoration: const InputDecoration(
-                  labelText: 'Category',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-              const SizedBox(height: 15),
-              TextField(
-                controller: limitController,
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: 'Limit',
-                  prefixText: '₵ ',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-              const SizedBox(height: 25),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton.icon(
-                  icon: const Icon(Icons.save),
-                  label: const Text('Save Budget'),
-                  onPressed: () {
-                    final category = categoryController.text.trim();
-                    final limitText = limitController.text.trim();
-                    if (category.isNotEmpty && limitText.isNotEmpty) {
-                      final limit = double.tryParse(limitText);
-                      if (limit != null) {
-                        _addBudget(category, limit);
-                        Navigator.of(context).pop(); // Close bottom sheet
-                      } else {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text("Please enter a valid number")),
-                        );
-                      }
-                    } else {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text("All fields are required")),
-                      );
-                    }
-                  },
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-
   @override
   Widget build(BuildContext context) {
     return AppScaffold(
@@ -240,6 +153,27 @@ class _BudgetPlannerScreenState extends State<BudgetPlannerScreen> {
             },
             icon: const Icon(Icons.refresh, color: Colors.white),
             label: const Text("Reset", style: TextStyle(color: Colors.white)),
+          ),
+          TextButton.icon(
+            onPressed: () async {
+              final userId = FirebaseAuth.instance.currentUser?.uid;
+              if (userId != null) {
+                final budgets = await _budgetService.getBudgetsForUser(userId);
+                if (budgets.isNotEmpty) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text("Budget already available")),
+                  );
+                  // Already on Budget Planner, so do nothing or maybe refresh
+                } else {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => const BudgetSetupScreen()),
+                  );
+                }
+              }
+            },
+            icon: const Icon(Icons.add, color: Colors.white),
+            label: const Text("Add Budget", style: TextStyle(color: Colors.white)),
           ),
         ],
       ),
@@ -320,11 +254,6 @@ class _BudgetPlannerScreenState extends State<BudgetPlannerScreen> {
                 ],
               ),
             ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _showAddBudgetDialog,
-        tooltip: 'Add Budget',
-        child: const Icon(Icons.add),
-      ),
     );
   }
 }

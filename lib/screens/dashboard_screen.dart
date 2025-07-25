@@ -32,14 +32,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
         child: ListView(
           padding: EdgeInsets.zero,
           physics: const AlwaysScrollableScrollPhysics(),
-          children: [
-            const DashboardSummary(),
-            const IncomeSummaryCard(),
-            const IncomeByCategoryCard(),
-            const RecentTransactions(),
-            const IncomeVsExpenseChart(),
-            const IncomeGroupedBarChart(),
-            const ExpenseGroupedBarChart(),
+          children: const [
+            DashboardSummary(),
+            IncomeSummaryCard(),
+            IncomeByCategoryCard(),
+            RecentTransactions(),
+            IncomeVsExpenseChart(),
+            IncomeGroupedBarChart(),
+            ExpenseGroupedBarChart(),
             // Optionally, you can add a static BudgetTipsCard or MotivationalQuoteCard here
           ],
         ),
