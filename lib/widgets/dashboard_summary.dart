@@ -37,23 +37,47 @@ class _DashboardSummaryState extends State<DashboardSummary> {
     });
   }
 
-  Widget summaryBox(String title, double amount, Color color, IconData icon) {
+  Widget summaryBox(String title, double amount, Color color, IconData icon) { 
     return Expanded(
-      child: Card(
-        elevation: 3,
-        margin: const EdgeInsets.all(8),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 8),
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surface,
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [ 
+            BoxShadow(
+              color: Colors.grey.withOpacity(0.1),
+              blurRadius: 12,
+              offset: const Offset(0, 6),
+            ),
+          ],
+        ),
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 12),
           child: Column(
             children: [
-              Icon(icon, color: color, size: 30),
+              Icon(icon, color: color, size: 36),
+              const SizedBox(height: 12),
+              Text(
+                title,
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                  fontFamily: 'Montserrat',
+                  fontWeight: FontWeight.w700,
+                  fontSize: 16,
+                  color: Theme.of(context).colorScheme.onSurface,
+                  letterSpacing: 0.5,
+                ),
+              ),
               const SizedBox(height: 8),
-              Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
-              const SizedBox(height: 4),
               Text(
                 'GHS ${amount.toStringAsFixed(2)}',
-                style: TextStyle(fontSize: 16, color: color),
+                style: TextStyle(
+                  fontFamily: 'Montserrat',
+                  fontWeight: FontWeight.bold,
+                  fontSize: 20,
+                  color: color,
+                  letterSpacing: 0.5,
+                ),
               ),
             ],
           ),
@@ -69,13 +93,22 @@ class _DashboardSummaryState extends State<DashboardSummary> {
             padding: EdgeInsets.all(20),
             child: Center(child: CircularProgressIndicator()),
           )
-        : Row(
-            children: [
-              summaryBox(
-                  'Total', _total, Colors.red, Icons.account_balance_wallet),
-              summaryBox(
-                  'This Month', _monthly, Colors.orange, Icons.calendar_month),
-            ],
+        : Card(
+            elevation: 6,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+            color: Theme.of(context).cardColor,
+            margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 0),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
+              child: Row(
+                children: [
+                  summaryBox(
+                    'Total', _total, const Color(0xFF7E57C2), Icons.account_balance_wallet),
+                  summaryBox(
+                    'This Month', _monthly, const Color(0xFF42A5F5), Icons.calendar_month),
+                ],
+              ),
+            ),
           );
   }
 }

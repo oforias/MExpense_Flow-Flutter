@@ -5,10 +5,10 @@ class BudgetHealthIndicator extends StatelessWidget {
   final double totalSpent;
 
   const BudgetHealthIndicator({
-    Key? key,
+    super.key,
     required this.totalBudget,
     required this.totalSpent,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

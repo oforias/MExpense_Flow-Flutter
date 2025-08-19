@@ -14,8 +14,6 @@ A modern, cross-platform personal finance management app built with Flutter and 
 - **Dark/Light Mode**: Toggle between light and dark themes
 - **Responsive UI**: Works on Android, iOS, Web, macOS, Windows, and Linux
 
-## Screenshots
-<!-- Add screenshots here if available -->
 
 ## Getting Started
 
@@ -53,7 +51,7 @@ A modern, cross-platform personal finance management app built with Flutter and 
 ## Contributing
 Contributions are welcome! Please open an issue or submit a pull request.
 
-
-
+## Github
+https://github.com/oforias/MExpense_Flow-Flutter.git
 ---
 *Made with Flutter & Firebase by oforias*

@@ -41,19 +41,25 @@ class _IncomeByCategoryCardState extends State<IncomeByCategoryCard> {
   @override
   Widget build(BuildContext context) {
     return Card(
-      margin: const EdgeInsets.all(16),
-      elevation: 4,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      elevation: 6,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      color: Theme.of(context).cardColor,
+      margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 0),
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 20),
         child: _isLoading
             ? const Center(child: CircularProgressIndicator())
             : Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Recent Income',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  Text(
+                    'Income by Category',
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      fontFamily: 'Montserrat',
+                      fontWeight: FontWeight.w700,
+                      fontSize: 16,
+                      color: Theme.of(context).colorScheme.onSurface,
+                    ),
                   ),
                   const SizedBox(height: 12),
                   ..._recentIncomes.map(
@@ -61,17 +67,30 @@ class _IncomeByCategoryCardState extends State<IncomeByCategoryCard> {
                       contentPadding: EdgeInsets.zero,
                       leading: Icon(
                         _categoryIcons[income.category] ?? Icons.attach_money,
-                        color: Colors.green,
+                        color: const Color(0xFF43A047),
+                        size: 28,
                       ),
                       title: Text(
                         (income.description.isNotEmpty)
                             ? income.description
                             : (income.category ?? 'Uncategorized'),
+                        style: const TextStyle(
+                          fontFamily: 'Montserrat',
+                          fontWeight: FontWeight.w600,
+                          fontSize: 15,
+                        ),
                       ),
-                      subtitle: Text(income.category ?? 'Uncategorized'),
+                      subtitle: Text(
+                        income.category ?? 'Uncategorized',
+                        style: const TextStyle(fontFamily: 'Montserrat'),
+                      ),
                       trailing: Text(
                         '+ GHS ${(income.amount ?? 0).toStringAsFixed(2)}',
-                        style: const TextStyle(color: Colors.green),
+                        style: const TextStyle(
+                          color: Color(0xFF43A047),
+                          fontFamily: 'Montserrat',
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
                   ),

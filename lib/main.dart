@@ -44,7 +44,7 @@ class MyApp extends StatelessWidget {
                 seedColor: flutterBlue,
                 brightness: Brightness.light,
               ),
-              appBarTheme: AppBarTheme(
+              appBarTheme: const AppBarTheme(
                 backgroundColor: flutterBlue,
                 foregroundColor: Colors.white,
                 elevation: 2,

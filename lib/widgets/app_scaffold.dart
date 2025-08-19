@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:provider/provider.dart';
+
 import '../screens/login_screen.dart';
 import '../screens/settings_screen.dart';
 import '../screens/expense_list_screen.dart';
@@ -11,22 +12,28 @@ import '../screens/income_list_screen.dart';
 import '../screens/dashboard_screen.dart';
 import '../screens/budget_planner_screen.dart';
 import '../services/auth_service.dart';
+import '../providers/theme_provider.dart';
+
 
 class AppScaffold extends StatelessWidget {
   final PreferredSizeWidget? appBar;
   final Widget body;
   final Widget? floatingActionButton;
+  final Widget? bottomNavigationBar;
 
   const AppScaffold({
-    Key? key,
+    super.key,
     this.appBar,
     required this.body,
     this.floatingActionButton,
-  }) : super(key: key);
+    this.bottomNavigationBar,
+  });
 
   @override
   Widget build(BuildContext context) {
     final currentUser = FirebaseAuth.instance.currentUser;
+    final themeProvider = Provider.of<ThemeProvider>(context);
+
     return Scaffold(
       appBar: appBar,
       drawer: Drawer(
@@ -169,28 +176,30 @@ class AppScaffold extends StatelessWidget {
                 if (shouldLogout == true) {
                   final auth = Provider.of<AuthService>(context, listen: false);
                   await auth.signOut();
-
-                  ScaffoldMessenger.of(context).showSnackBar(
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
                       content: Text('Successfully logged out'),
                       duration: Duration(seconds: 2),
                     ),
                   );
-
                   await Future.delayed(const Duration(seconds: 1));
-
-                  Navigator.of(context).pushAndRemoveUntil(
-                    MaterialPageRoute(builder: (_) => const LoginScreen()),
-                    (route) => false,
-                  );
+                  if (context.mounted) {
+                    Navigator.of(context).pushAndRemoveUntil(
+                      MaterialPageRoute(builder: (_) => const LoginScreen()),
+                      (route) => false,
+                    );
+                  }
                 }
-              },
-            ),
-          ],
-        ),
+              }
+            },
+          ),
+        ],
       ),
-      body: body,
-      floatingActionButton: floatingActionButton,
+    ),
+    body: body,
+    floatingActionButton: floatingActionButton,
+    bottomNavigationBar: bottomNavigationBar,
     );
   }
-} 
+}

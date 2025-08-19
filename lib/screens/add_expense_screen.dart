@@ -21,7 +21,9 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
   final List<String> _categories = [
     'Food',
     'Transport',
+    'Fuel',
     'Bills',
+    'Rent',
     'Entertainment',
     'Shopping',
     'Health',

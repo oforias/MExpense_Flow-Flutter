@@ -43,19 +43,25 @@ class _RecentTransactionsState extends State<RecentTransactions> {
   @override
   Widget build(BuildContext context) {
     return Card(
-      margin: const EdgeInsets.all(16),
-      elevation: 4,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      elevation: 6,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      color: Theme.of(context).cardColor,
+      margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 0),
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 20),
         child: _isLoading
             ? const Center(child: CircularProgressIndicator())
             : Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     'Recent Expenses',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      fontFamily: 'Montserrat',
+                      fontWeight: FontWeight.w700,
+                      fontSize: 16,
+                      color: Theme.of(context).colorScheme.onSurface,
+                    ),
                   ),
                   const SizedBox(height: 12),
                   ..._recentExpenses.map(
@@ -63,15 +69,30 @@ class _RecentTransactionsState extends State<RecentTransactions> {
                       contentPadding: EdgeInsets.zero,
                       leading: Icon(
                         _categoryIcons[expense.category] ?? Icons.category,
-                        color: Theme.of(context).primaryColor,
+                        color: const Color(0xFFE53935),
+                        size: 28,
                       ),
-                      title: Text((expense.description.isNotEmpty == true)
-                          ? expense.description
-                          : expense.category),
-                      subtitle: Text(expense.category ?? 'Uncategorized'),
+                      title: Text(
+                        (expense.description.isNotEmpty == true)
+                            ? expense.description
+                            : expense.category,
+                        style: const TextStyle(
+                          fontFamily: 'Montserrat',
+                          fontWeight: FontWeight.w600,
+                          fontSize: 15,
+                        ),
+                      ),
+                      subtitle: Text(
+                        expense.category ?? 'Uncategorized',
+                        style: const TextStyle(fontFamily: 'Montserrat'),
+                      ),
                       trailing: Text(
                         '- GHS ${expense.amount.toStringAsFixed(2)}',
-                        style: const TextStyle(color: Colors.red),
+                        style: const TextStyle(
+                          color: Color(0xFFE53935),
+                          fontFamily: 'Montserrat',
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
                   ),
